@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Brian McClinton</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f2ed;
+    --accent: #e8ff00;
+    --gray: #1e1e1e;
+    --mid: #555;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+  }
+  .cursor.expand { width: 40px; height: 40px; background: transparent; border: 1.5px solid var(--accent); }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 3rem;
+    mix-blend-mode: difference;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--white); text-decoration: none;
+    font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+    opacity: 0.7; transition: opacity 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 3rem 3rem 4rem;
+    position: relative; z-index: 2;
+  }
+  .hero-tag {
+    font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1rem;
+  }
+  .hero-name {
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 10vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 2rem;
+  }
+  .hero-name span { display: block; }
+  .hero-desc {
+    font-size: 0.9rem; line-height: 1.8;
+    color: rgba(245,242,237,0.6);
+    max-width: 340px; margin-bottom: 2.5rem;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    background: var(--accent); color: var(--black);
+    padding: 0.9rem 1.8rem;
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+    text-decoration: none; border: none; cursor: none;
+    transition: transform 0.2s;
+    width: fit-content;
+  }
+  .hero-cta:hover { transform: translate(4px, -4px); }
+  .hero-cta svg { width: 14px; height: 14px; }
+
+  .hero-right {
+    position: relative; overflow: hidden;
+  }
+  .hero-img {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(20%);
+    transition: transform 8s ease;
+  }
+  .hero:hover .hero-img { transform: scale(1.03); }
+  .hero-img-placeholder {
+    width: 100%; height: 100%;
+    background: var(--gray);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 1rem; color: var(--mid);
+  }
+  .hero-img-placeholder svg { width: 48px; height: 48px; opacity: 0.4; }
+  .hero-img-placeholder p { font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.5; }
+
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, var(--black) 0%, transparent 30%);
+    z-index: 1; pointer-events: none;
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 3rem; right: 3rem;
+    z-index: 2; writing-mode: vertical-rl;
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(245,242,237,0.4);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .hero-scroll::after {
+    content: '';
+    display: block; width: 1px; height: 60px;
+    background: var(--accent); opacity: 0.5;
+    animation: scrollline 2s ease-in-out infinite;
+  }
+  @keyframes scrollline { 0%,100%{height:60px;opacity:.5} 50%{height:30px;opacity:1} }
+
+  /* Stats bar */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .stat {
+    padding: 2rem 3rem;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 3rem; color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mid); margin-top: 0.4rem; }
+
+  /* Section headers */
+  .section-header {
+    display: flex; align-items: baseline; gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+  .section-num { font-size: 0.7rem; color: var(--accent); letter-spacing: 0.2em; }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    letter-spacing: 0.05em; line-height: 1;
+  }
+  .section-line {
+    flex: 1; height: 1px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  /* Work grid */
+  #work { padding: 6rem 3rem; }
+
+  .filter-bar {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 3rem;
+  }
+  .filter-btn {
+    padding: 0.5rem 1.2rem;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--mid);
+    font-family: var(--font-body);
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    cursor: none; transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent); color: var(--black);
+    border-color: var(--accent);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+  }
+
+  /* Grid items — edit these to change layout */
+  .grid-item {
+    position: relative; overflow: hidden;
+    background: var(--gray);
+    cursor: none;
+  }
+  .grid-item:nth-child(1) { grid-column: span 7; grid-row: span 2; aspect-ratio: auto; height: 560px; }
+  .grid-item:nth-child(2) { grid-column: span 5; height: 270px; }
+  .grid-item:nth-child(3) { grid-column: span 5; height: 270px; }
+  .grid-item:nth-child(4) { grid-column: span 4; height: 380px; }
+  .grid-item:nth-child(5) { grid-column: span 4; height: 380px; }
+  .grid-item:nth-child(6) { grid-column: span 4; height: 380px; }
+  .grid-item:nth-child(7) { grid-column: span 6; height: 300px; }
+  .grid-item:nth-child(8) { grid-column: span 6; height: 300px; }
+
+  .grid-item img, .grid-item video {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);
+    display: block;
+  }
+  .grid-item:hover img, .grid-item:hover video { transform: scale(1.05); }
+
+  .grid-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0.75rem; color: var(--mid);
+    border: 1px dashed rgba(255,255,255,0.1);
+  }
+  .grid-placeholder svg { opacity: 0.3; width: 32px; height: 32px; }
+  .grid-placeholder span { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.4; }
+
+  .grid-overlay {
+    position: absolute; inset: 0;
+    background: rgba(10,10,10,0);
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.5rem;
+    transition: background 0.3s;
+  }
+  .grid-item:hover .grid-overlay { background: rgba(10,10,10,0.55); }
+
+  .grid-meta {
+    transform: translateY(12px); opacity: 0;
+    transition: all 0.3s ease;
+  }
+  .grid-item:hover .grid-meta { transform: translateY(0); opacity: 1; }
+  .grid-meta-title { font-size: 0.85rem; font-weight: 500; margin-bottom: 0.2rem; }
+  .grid-meta-tag { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+
+  /* Video badge */
+  .video-badge {
+    position: absolute; top: 1rem; right: 1rem;
+    background: var(--accent); color: var(--black);
+    font-size: 0.6rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 0.3rem 0.6rem;
+  }
+
+  /* About */
+  #about {
+    padding: 6rem 3rem;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .about-img-wrap { position: relative; }
+  .about-img {
+    width: 100%; aspect-ratio: 3/4; object-fit: cover;
+    filter: grayscale(10%);
+  }
+  .about-img-placeholder {
+    width: 100%; aspect-ratio: 3/4;
+    background: var(--gray);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 1rem; color: var(--mid);
+    border: 1px dashed rgba(255,255,255,0.1);
+  }
+  .about-accent {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    width: 60%; aspect-ratio: 1;
+    border: 1px solid var(--accent);
+    z-index: -1;
+  }
+  .about-tag { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.2rem; }
+  .about-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    line-height: 1; margin-bottom: 1.5rem;
+  }
+  .about-body { font-size: 0.9rem; line-height: 1.9; color: rgba(245,242,237,0.6); margin-bottom: 1.5rem; }
+  .about-skills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+  .skill-tag {
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(255,255,255,0.15);
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--mid);
+  }
+
+  /* Video reel */
+  #reel {
+    padding: 6rem 3rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .reel-wrap {
+    position: relative; width: 100%;
+    aspect-ratio: 16/9;
+    background: var(--gray);
+    overflow: hidden;
+    margin-top: 1rem;
+  }
+  .reel-wrap video { width: 100%; height: 100%; object-fit: cover; }
+  .reel-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 1.5rem;
+  }
+  .play-btn {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+  }
+  .reel-placeholder p { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mid); }
+
+  /* Contact */
+  #contact {
+    padding: 6rem 3rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6rem; align-items: start;
+  }
+  .contact-heading {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+  }
+  .contact-heading em { font-style: normal; color: var(--accent); }
+  .contact-sub { font-size: 0.9rem; color: rgba(245,242,237,0.5); margin-top: 1.5rem; line-height: 1.8; }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-field label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mid); }
+  .form-field input, .form-field textarea {
+    background: var(--gray);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--white); font-family: var(--font-body); font-size: 0.9rem;
+    padding: 0.85rem 1rem; outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+  .form-field input:focus, .form-field textarea:focus { border-color: var(--accent); }
+  .form-submit {
+    background: var(--accent); color: var(--black);
+    border: none; padding: 1rem 2rem;
+    font-family: var(--font-body); font-size: 0.75rem;
+    font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: none; margin-top: 0.5rem; align-self: flex-start;
+    transition: transform 0.2s;
+  }
+  .form-submit:hover { transform: translate(4px, -4px); }
+
+  /* Footer */
+  footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2rem 3rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.7rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--mid);
+  }
+  .social-links { display: flex; gap: 1.5rem; }
+  .social-links a { color: var(--mid); text-decoration: none; transition: color 0.2s; }
+  .social-links a:hover { color: var(--accent); }
+
+  /* Animations */
+  .fade-up {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+  #about .fade-up, #contact .fade-up { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { height: 50vh; }
+    .hero-overlay { background: linear-gradient(to top, var(--black) 0%, transparent 50%); }
+    .stats { grid-template-columns: repeat(2,1fr); }
+    .stat { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    #work, #reel, #contact, #about { padding: 4rem 1.5rem; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .grid-item:nth-child(n) { grid-column: span 1; height: 240px; }
+    .grid-item:nth-child(1) { grid-column: span 2; height: 320px; }
+    #about, #contact { grid-template-columns: 1fr; gap: 3rem; }
+    .about-accent { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- ═══════════════════════════════════════ NAV -->
+<nav>
+  <a href="#" class="nav-logo">Brian McClinton</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#reel">Reel</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════ HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-tag">Sport Creative — Photography &amp; Film</p><!-- ← Edit your role -->
+    <h1 class="hero-name">
+      <span>Brian</span>
+      <span>McClinton</span>
+    </h1>
+    <p class="hero-desc">
+      Capturing the raw energy of sport through an editorial lens.
+      Based in Chicago — available worldwide.
+    </p><!-- ← Edit your bio line -->
+    <a href="#work" class="hero-cta">
+      View Work
+      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M1 7h12M7 1l6 6-6 6"/>
+      </svg>
+    </a>
+  </div>
+
+  <div class="hero-right">
+    <img src="DSC08414.jpg" class="hero-img" alt="Brian McClinton — Sport Photography">
+  </div>
+
+  <div class="hero-overlay"></div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- ═══════════════════════════════════════ STATS -->
+<div class="stats">
+  <div class="stat fade-up">
+    <div class="stat-num">3+</div><!-- ← Edit -->
+    <div class="stat-label">Years Shooting</div>
+  </div>
+  <div class="stat fade-up">
+    <div class="stat-num">12</div><!-- ← Edit -->
+    <div class="stat-label">Sports Covered</div>
+  </div>
+  <div class="stat fade-up">
+    <div class="stat-num">40+</div><!-- ← Edit -->
+    <div class="stat-label">Events Shot</div>
+  </div>
+  <div class="stat fade-up">
+    <div class="stat-num">5</div><!-- ← Edit -->
+    <div class="stat-label">Publications</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ WORK -->
+<section id="work">
+  <div class="section-header fade-up">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Selected Work</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Filter buttons — edit categories to match your work -->
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="action">Action</button>
+    <button class="filter-btn" data-filter="portrait">Portrait</button>
+    <button class="filter-btn" data-filter="editorial">Editorial</button>
+    <button class="filter-btn" data-filter="video">Video</button>
+  </div>
+
+  <div class="grid" id="workGrid">
+
+    <!-- ─── ITEM 1 (large, top-left) ─── -->
+    <div class="grid-item" data-cat="action">
+      <img src="photo1.jpeg" alt="Marquette Basketball">
+      <div class="grid-overlay">
+        <div class="grid-meta">
+          <p class="grid-meta-title">Marquette Basketball</p>
+          <p class="grid-meta-tag">Action / Basketball</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ITEM 2 ─── -->
+    <div class="grid-item" data-cat="editorial">
+      <img src="photo2.jpeg" alt="Concert Performance">
+      <div class="grid-overlay">
+        <div class="grid-meta">
+          <p class="grid-meta-title">Into the Light</p>
+          <p class="grid-meta-tag">Editorial / Music</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ITEM 3 ─── -->
+    <div class="grid-item" data-cat="editorial">
+      <img src="photo3.jpeg" alt="Track Sprint">
+      <div class="grid-overlay">
+        <div class="grid-meta">
+          <p class="grid-meta-title">Full Sprint</p>
+          <p class="grid-meta-tag">Action / Track</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ITEM 4 ─── -->
+    <div class="grid-item" data-cat="action">
+      <img src="photo4.jpeg" alt="Concert Performance">
+      <div class="grid-overlay">
+        <div class="grid-meta">
+          <p class="grid-meta-title">Live Performance</p>
+          <p class="grid-meta-tag">Editorial / Music</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ITEM 5 ─── -->
+    <div class="grid-item" data-cat="portrait">
+      <img src="photo5.jpeg" alt="Artist Portrait">
+      <div class="grid-overlay">
+        <div class="grid-meta">
+          <p class="grid-meta-title">Artist Portrait</p>
+          <p class="grid-meta-tag">Portrait</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ITEM 6 ─── -->
+    <div class="grid-item" data-cat="portrait">
+      <div class="grid-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        <span>Photo 6</span>
+      </div>
+      <div class="grid-overlay">
+        <div class="grid-meta">
+          <p class="grid-meta-title">Shot Title Here</p>
+          <p class="grid-meta-tag">Portrait</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ITEM 7 ─── -->
+    <div class="grid-item" data-cat="editorial">
+      <img src="photo7.jpeg" alt="Marquette Soccer">
+      <div class="grid-overlay">
+        <div class="grid-meta">
+          <p class="grid-meta-title">Marquette Soccer</p>
+          <p class="grid-meta-tag">Editorial / Soccer</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ITEM 8 ─── -->
+    <div class="grid-item" data-cat="action">
+      <img src="photo8.jpg" alt="Baseball">
+      <div class="grid-overlay">
+        <div class="grid-meta">
+          <p class="grid-meta-title">On Base</p>
+          <p class="grid-meta-tag">Action / Baseball</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ REEL -->
+<section id="reel">
+  <div class="section-header fade-up">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Showreel</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="reel-wrap fade-up">
+    <!-- ▼ Replace with your reel: <video src="reel.mp4" controls poster="reel-poster.jpg"></video> -->
+    <!-- Or embed YouTube/Vimeo: <iframe src="https://www.youtube.com/embed/YOUR_ID" frameborder="0" allowfullscreen style="width:100%;height:100%;"></iframe> -->
+    <div class="reel-placeholder">
+      <div class="play-btn">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+      </div>
+      <p>Showreel — replace with video or YouTube embed</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ ABOUT -->
+<section id="about">
+  <div class="about-img-wrap fade-up">
+    <img src="portrait.jpeg" class="about-img" alt="Brian McClinton">
+    <div class="about-accent"></div>
+  </div>
+
+  <div class="fade-up">
+    <p class="about-tag">About Me</p>
+    <h2 class="about-heading">The Person Behind the Lens</h2><!-- ← Edit -->
+    <p class="about-body">
+      I am an ambitious individual with strong networking skills and ability to connect with others so the projects flow well. As well as an aptitude for technology and always ready to learn more. Ready to apply knowledge and skills to any challenge.
+    </p>
+    <p class="about-body">
+      I've worked with many different type of people from music artists to large YouTubers.
+    </p>
+
+    <div class="about-skills">
+      <!-- Edit these tags to match your actual skills -->
+      <span class="skill-tag">Canon / Sony</span>
+      <span class="skill-tag">Adobe Lightroom</span>
+      <span class="skill-tag">Premiere Pro</span>
+      <span class="skill-tag">Capture One</span>
+      <span class="skill-tag">DaVinci Resolve</span>
+      <span class="skill-tag">Long Lens</span>
+      <span class="skill-tag">Studio Lighting</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ CONTACT -->
+<section id="contact">
+  <div class="fade-up">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Let's Work</h2>
+      <div class="section-line"></div>
+    </div>
+    <h2 class="contact-heading">Got a<br><em>project?</em><br>Let's talk.</h2>
+    <p class="contact-sub">
+      Open to internship opportunities, freelance projects,
+      and creative collaborations. Based in Chicago & Milwaukee.
+    </p>
+    <div class="social-links" style="margin-top:2rem">
+      <a href="https://share.google/aGjKfYRGO7ZQhutNK" target="_blank">Instagram</a>
+      <a href="https://linkedin.com/in/yourname" target="_blank">LinkedIn</a><!-- ← Edit -->
+      <a href="mailto:Brianmcclinton97@gmail.com">Email</a>
+    </div>
+  </div>
+
+  <div class="contact-form fade-up">
+    <div class="form-field">
+      <label>Your name</label>
+      <input type="text" placeholder="Alex Johnson">
+    </div>
+    <div class="form-field">
+      <label>Email</label>
+      <input type="email" placeholder="alex@example.com">
+    </div>
+    <div class="form-field">
+      <label>Message</label>
+      <textarea rows="5" placeholder="Tell me about the project..."></textarea>
+    </div>
+    <button class="form-submit">Send Message</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ FOOTER -->
+<footer>
+  <span>© 2025 Brian McClinton. All rights reserved.</span>
+  <span>Sport Creative Portfolio</span>
+</footer>
+
+<!-- ═══════════════════════════════════════ SCRIPTS -->
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .grid-item').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+  });
+
+  // Scroll fade-up
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.05, rootMargin: '0px 0px -50px 0px' });
+  document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+  // Filter
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const gridItems = document.querySelectorAll('.grid-item');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add
